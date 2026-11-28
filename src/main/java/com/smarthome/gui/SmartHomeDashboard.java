@@ -1,5 +1,5 @@
-package com.smarthome.gui;
 
+package com.smarthome.gui;
 import com.smarthome.core.SmartDevice;
 import com.smarthome.commands.Command;
 import com.smarthome.commands.TurnOnCommand;
@@ -11,6 +11,7 @@ import com.smarthome.security.SecuritySystem;
 import com.smarthome.sensors.SmartHeatSensor;
 import com.smarthome.sensors.SmartLightSensor;
 import com.smarthome.sensors.SmartMotionSensor;
+import com.smarthome.sensors.SmartSmokeDetector;
 import com.smarthome.simulation.EnvironmentSimulator;
 import com.smarthome.simulation.RoomEnvironment;
 import com.smarthome.rules.TimeRule;
@@ -26,6 +27,7 @@ public class SmartHomeDashboard extends JFrame {
     private JLabel timeLabel;
     private JLabel alertLabel;
     private JPanel roomsPanel;
+    private JPanel smokeAlertsPanel;
     private JComboBox<String> securityModeBox;
 
     public SmartHomeDashboard(EnvironmentSimulator simulator, SmartHomeHub hub, SecuritySystem security) {
@@ -69,6 +71,9 @@ public class SmartHomeDashboard extends JFrame {
         add(topPanel, BorderLayout.NORTH);
 
         // Alert Banner
+        JPanel alertsPanel = new JPanel();
+        alertsPanel.setLayout(new BoxLayout(alertsPanel, BoxLayout.Y_AXIS));
+
         JPanel alertPanel = new JPanel();
         alertLabel = new JLabel(security.getAlertMessage());
         alertLabel.setForeground(Color.RED);
@@ -81,7 +86,17 @@ public class SmartHomeDashboard extends JFrame {
             refreshUI();
         });
         alertPanel.add(dismissBtn);
-        add(alertPanel, BorderLayout.SOUTH);
+        alertsPanel.add(alertPanel);
+
+        smokeAlertsPanel = new JPanel();
+        smokeAlertsPanel.setLayout(new GridLayout(0, 3, 8, 4));
+        JScrollPane smokeAlertsScrollPane = new JScrollPane(smokeAlertsPanel);
+        smokeAlertsScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        smokeAlertsScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        smokeAlertsScrollPane.setPreferredSize(new Dimension(960, 100));
+        alertsPanel.add(smokeAlertsScrollPane);
+        add(alertsPanel, BorderLayout.SOUTH);
+
 
         roomsPanel = new JPanel();
         roomsPanel.setLayout(new GridLayout(0, 2, 10, 10));
@@ -99,7 +114,7 @@ public class SmartHomeDashboard extends JFrame {
     private void openAddDeviceDialog() {
         JTextField roomNameField = new JTextField();
         JTextField deviceNameField = new JTextField();
-        String[] types = {"Light", "AC", "Blinds", "Heat Sensor", "Light Sensor", "Motion Sensor"};
+        String[] types = {"Light", "AC", "Blinds", "Heat Sensor", "Light Sensor", "Motion Sensor", "Smoke Detector"};
         JComboBox<String> typeBox = new JComboBox<>(types);
 
         Object[] message = { "Room Name:", roomNameField, "Custom Name (Devices):", deviceNameField, "Type:", typeBox };
@@ -118,6 +133,8 @@ public class SmartHomeDashboard extends JFrame {
                     room.setLightSensor(new SmartLightSensor(roomName));
                 } else if (type.equals("Motion Sensor") && !room.hasMotionSensor()) {
                     room.setMotionSensor(new SmartMotionSensor(roomName, security));
+                } else if (type.equals("Smoke Detector") && !room.hasSmokeDetector()) {
+                    room.setSmokeDetector(new SmartSmokeDetector(roomName));
                 } else if (!type.contains("Sensor")) {
                     if (deviceName.isEmpty()) deviceName = type;
                     room.addDevice(DeviceFactory.createDevice(type.toLowerCase(), deviceName, roomName));
@@ -276,6 +293,33 @@ public class SmartHomeDashboard extends JFrame {
         SwingUtilities.invokeLater(() -> {
             timeLabel.setText("Time: " + simulator.getFormattedTime() + " | ");
             alertLabel.setText(security.getAlertMessage());
+            smokeAlertsPanel.removeAll();
+
+            boolean smokeDetected = false;
+            for (RoomEnvironment room : simulator.getRooms()) {
+                if (room.hasSmokeDetector() && room.getSmokeDetector().getDetectorStatus()) {
+                    smokeDetected = true;
+                    JPanel smokeAlertPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                    JLabel smokeLabel = new JLabel("Smoke detected in " + room.getRoomName());
+                    smokeLabel.setForeground(Color.RED);
+                    smokeAlertPanel.add(smokeLabel);
+
+                    JButton turnOffSmokeAlertBtn = new JButton("Turn Off");
+                    turnOffSmokeAlertBtn.addActionListener(e -> {
+                        room.getSmokeDetector().setDetectorStatus(false);
+                        refreshUI();
+                    });
+                    smokeAlertPanel.add(turnOffSmokeAlertBtn);
+                    smokeAlertsPanel.add(smokeAlertPanel);
+                }
+            }
+
+            if (!smokeDetected) {
+                smokeAlertsPanel.add(new JLabel("No smoke detected"));
+            }
+            smokeAlertsPanel.revalidate();
+            smokeAlertsPanel.repaint();
+
             roomsPanel.removeAll();
 
             for (RoomEnvironment room : simulator.getRooms()) {
@@ -291,6 +335,7 @@ public class SmartHomeDashboard extends JFrame {
                 if (room.hasHeatSensor()) sensorsInstalled += "[Heat] ";
                 if (room.hasLightSensor()) sensorsInstalled += "[Light] ";
                 if (room.hasMotionSensor()) sensorsInstalled += "[Motion]";
+                if (room.hasSmokeDetector()) sensorsInstalled += "[Smoke Detector]";
                 if (!sensorsInstalled.equals("Sensors: ")) {
                     JLabel sensorLabel = new JLabel(sensorsInstalled);
                     sensorLabel.setForeground(Color.GRAY);

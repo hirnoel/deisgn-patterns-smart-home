@@ -1,6 +1,5 @@
 package com.smarthome.rules;
 
-import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 

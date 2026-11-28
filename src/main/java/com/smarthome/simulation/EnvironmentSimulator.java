@@ -56,6 +56,7 @@ public class EnvironmentSimulator {
         for (RoomEnvironment room : rooms) {
             room.updatePhysics(outsideTemp, outsideLight);
             room.simulateRandomMotion(0.05);
+            room.simulateSmoke(0.02);
         }
     }
 }
