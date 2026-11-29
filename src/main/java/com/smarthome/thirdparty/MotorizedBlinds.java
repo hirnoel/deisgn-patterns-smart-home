@@ -18,7 +18,7 @@ public class MotorizedBlinds {
     public String getPosition(){return this.location;}
     public void raiseBlinds(Double percent){
 
-        if (this.getPositionsStatus() > percent || percent >=
+        if (this.getPositionsStatus() > percent || percent >
          100.0 ) return;
         this.openPercentage = percent;        
     }

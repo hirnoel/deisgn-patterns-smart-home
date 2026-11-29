@@ -12,18 +12,15 @@ public class BlindsAdapter implements SmartDevice {
 
     }
 
-
     @Override 
-    public void turnOn(){
-        blinds.raiseBlinds(100.0);
-        //would be col if turnOn method would take a variable and percentage could be set there 
-    } 
-
-
-    @Override 
-    public void turnOff(){
+    public void turnOn() {
         blinds.lowerBlinds(0.0);
     } 
+
+    @Override 
+    public void turnOff() {
+        blinds.raiseBlinds(100.0);
+    }
 
     @Override 
     public String getName(){
