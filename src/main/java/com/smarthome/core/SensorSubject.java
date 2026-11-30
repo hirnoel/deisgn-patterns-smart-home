@@ -1,7 +1,6 @@
 package com.smarthome.core;
 
-public interface SensorSubject {
-    void subscribe(SmartDevice device);
-    void unsubscribe(SmartDevice device);
-    void notifyDevices();
+public interface SensorSubject<T extends SensorObserver> {
+    void subscribe(T observer);
+    void unsubscribe(T observer);
 }

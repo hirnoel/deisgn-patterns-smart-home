@@ -17,40 +17,40 @@ class SmartHeatSensorTest {
     }
 
     @Test
-    void addAndRemoveRulesUpdatesList() {
+    void subscribeAndUnsubscribeUpdatesObserverList() {
         AutomationRule rule = mock(AutomationRule.class);
 
-        sensor.addRule(rule);
-        assertEquals(1, sensor.getRules().size());
-        assertTrue(sensor.getRules().contains(rule));
+        sensor.subscribe(rule);
+        assertEquals(1, sensor.getObservers().size());
+        assertTrue(sensor.getObservers().contains(rule));
 
-        sensor.removeRule(rule);
-        assertTrue(sensor.getRules().isEmpty());
+        sensor.unsubscribe(rule);
+        assertTrue(sensor.getObservers().isEmpty());
     }
 
     @Test
-    void updateTemperatureEvaluatesAllRules() {
+    void updateTemperatureNotifiesAllObservers() {
         AutomationRule rule1 = mock(AutomationRule.class);
         AutomationRule rule2 = mock(AutomationRule.class);
 
-        sensor.addRule(rule1);
-        sensor.addRule(rule2);
+        sensor.subscribe(rule1);
+        sensor.subscribe(rule2);
 
         sensor.updateTemperature(27.5);
 
-        verify(rule1, times(1)).evaluate(27.5);
-        verify(rule2, times(1)).evaluate(27.5);
+        verify(rule1, times(1)).onSensorUpdated(27.5);
+        verify(rule2, times(1)).onSensorUpdated(27.5);
     }
 
     @Test
-    void updateTemperatureDoesNotEvaluateRemovedRules() {
+    void updateTemperatureDoesNotNotifyUnsubscribedObservers() {
         AutomationRule rule = mock(AutomationRule.class);
 
-        sensor.addRule(rule);
-        sensor.removeRule(rule);
+        sensor.subscribe(rule);
+        sensor.unsubscribe(rule);
 
         sensor.updateTemperature(27.5);
 
-        verify(rule, never()).evaluate(anyDouble());
+        verify(rule, never()).onSensorUpdated(anyDouble());
     }
 }

@@ -1,10 +1,11 @@
 package com.smarthome.rules;
 
 import com.smarthome.commands.Command;
+import com.smarthome.core.SensorObserver;
 import com.smarthome.hub.SmartHomeHub;
 import java.util.function.Predicate;
 
-public class AutomationRule {
+public class AutomationRule implements SensorObserver {
     private String ruleName;
     private Predicate<Double> condition; // Evaluates a math condition (e.g., temp >= 25)
     private Command commandToExecute;
@@ -23,6 +24,11 @@ public class AutomationRule {
             System.out.println("--> Automation Triggered: " + ruleName);
             hub.executeCommand(commandToExecute);
         }
+    }
+
+    @Override
+    public void onSensorUpdated(double value) {
+        evaluate(value);
     }
 
     public String getRuleName() { return ruleName; }

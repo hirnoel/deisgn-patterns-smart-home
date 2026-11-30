@@ -39,4 +39,15 @@ class AutomationRuleTest {
 
         verify(mockHub, never()).executeCommand(mockCommand);
     }
+
+    @Test
+    void sensorUpdateEvaluatesConditionAndExecutesCommand() {
+        SmartHomeHub mockHub = mock(SmartHomeHub.class);
+        Command mockCommand = mock(Command.class);
+        AutomationRule rule = new AutomationRule("Hot Room AC", temp -> temp >= 25.0, mockCommand, mockHub);
+
+        rule.onSensorUpdated(26.5);
+
+        verify(mockHub, times(1)).executeCommand(mockCommand);
+    }
 }

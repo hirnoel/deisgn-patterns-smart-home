@@ -184,9 +184,9 @@ public class SmartHomeDashboard extends JFrame {
                 AutomationRule rule = new AutomationRule("GUI Rule: " + targetName, condition, cmd, hub);
 
                 if (sensorBox.getSelectedItem().equals("Temperature") && room.hasHeatSensor()) {
-                    room.getHeatSensor().addRule(rule);
+                    room.getHeatSensor().subscribe(rule);
                 } else if (sensorBox.getSelectedItem().equals("Light Level") && room.hasLightSensor()) {
-                    room.getLightSensor().addRule(rule);
+                    room.getLightSensor().subscribe(rule);
                 } else {
                     JOptionPane.showMessageDialog(this, "Room missing required sensor.");
                 }
@@ -217,12 +217,12 @@ public class SmartHomeDashboard extends JFrame {
 
         for (RoomEnvironment room : simulator.getRooms()) {
             if (room.hasHeatSensor()) {
-                for (AutomationRule rule : room.getHeatSensor().getRules()) {
+                for (AutomationRule rule : room.getHeatSensor().getObservers()) {
                     panel.add(createRuleItem(rule, room.getHeatSensor(), dialog));
                 }
             }
             if (room.hasLightSensor()) {
-                for (AutomationRule rule : room.getLightSensor().getRules()) {
+                for (AutomationRule rule : room.getLightSensor().getObservers()) {
                     panel.add(createRuleItem(rule, room.getLightSensor(), dialog));
                 }
             }
@@ -280,8 +280,8 @@ public class SmartHomeDashboard extends JFrame {
         p.add(new JLabel(rule.getRuleName()));
         JButton delBtn = new JButton("Delete");
         delBtn.addActionListener(e -> {
-            if (sensor instanceof SmartHeatSensor) ((SmartHeatSensor)sensor).removeRule(rule);
-            if (sensor instanceof SmartLightSensor) ((SmartLightSensor)sensor).removeRule(rule);
+            if (sensor instanceof SmartHeatSensor) ((SmartHeatSensor)sensor).unsubscribe(rule);
+            if (sensor instanceof SmartLightSensor) ((SmartLightSensor)sensor).unsubscribe(rule);
             dialog.dispose();
             openManageRulesDialog();
         });
