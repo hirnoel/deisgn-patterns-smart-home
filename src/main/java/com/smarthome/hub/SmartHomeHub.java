@@ -21,4 +21,8 @@ public class SmartHomeHub {
             System.out.println("No commands to undo.");
         }
     }
+
+    public boolean canUndo() {
+        return !commandHistory.isEmpty();
+    }
 }

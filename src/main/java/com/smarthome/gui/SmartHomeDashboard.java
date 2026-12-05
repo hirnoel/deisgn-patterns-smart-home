@@ -40,6 +40,7 @@ public class SmartHomeDashboard extends JFrame {
     private JPanel smokeAlertsPanel;
     private JPanel securityAlertPanel;
     private JComboBox<String> securityModeBox;
+    private JButton undoButton;
 
     public SmartHomeDashboard(EnvironmentSimulator simulator, SmartHomeHub hub, SecuritySystem security) {
         this.simulator = simulator;
@@ -160,6 +161,15 @@ public class SmartHomeDashboard extends JFrame {
         roomsTitle.setFont(new Font("SansSerif", Font.BOLD, 12));
         roomsTitle.setForeground(MUTED);
         sectionHeader.add(roomsTitle, BorderLayout.WEST);
+        undoButton = new JButton("Undo last command");
+        undoButton.setEnabled(false);
+        undoButton.setToolTipText("Undo the most recently executed manual or automated command.");
+        undoButton.addActionListener(e -> {
+            hub.undoLastCommand();
+            refreshUI();
+        });
+        styleButton(undoButton, new Color(239, 243, 251), new Color(55, 82, 133));
+        sectionHeader.add(undoButton, BorderLayout.EAST);
         mainPanel.add(sectionHeader, BorderLayout.NORTH);
 
         roomsPanel = new JPanel();
@@ -395,6 +405,7 @@ public class SmartHomeDashboard extends JFrame {
     public void refreshUI() {
         SwingUtilities.invokeLater(() -> {
             timeLabel.setText(simulator.getFormattedTime());
+            undoButton.setEnabled(hub.canUndo());
             String securityMessage = security.getAlertMessage();
             alertLabel.setText(securityMessage);
             boolean hasSecurityAlert = !"No Alerts".equalsIgnoreCase(securityMessage);
